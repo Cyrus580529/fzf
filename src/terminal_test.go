@@ -29,6 +29,10 @@ func replacePlaceholderTest(template string, stripAnsi bool, delimiter Delimiter
 }
 
 func TestReplacePlaceholder(t *testing.T) {
+	// to force cmd-style escaping regardless of the SHELL the test runner happens to have set
+	shellBackup := os.Getenv("SHELL")
+	os.Setenv("SHELL", "cmd")
+
 	item1 := newItem("  foo'bar \x1b[31mbaz\x1b[m")
 	items1 := [3][]*Item{{item1}, {item1}, nil}
 	items2 := [3][]*Item{
@@ -248,6 +252,8 @@ func TestReplacePlaceholder(t *testing.T) {
 
 		checkFormat(wantOutput)
 	}
+
+	os.Setenv("SHELL", shellBackup)
 }
 
 func TestQuoteEntry(t *testing.T) {
@@ -255,6 +261,10 @@ func TestQuoteEntry(t *testing.T) {
 	unixStyle := quotes{``, `'`, `'\''`, `"`, `\`, `\`}
 	windowsStyle := quotes{`^`, `^"`, `'`, `\^"`, `\\`, `\`}
 	var effectiveStyle quotes
+
+	// to force cmd-style escaping regardless of the SHELL the test runner happens to have set
+	shellBackup := os.Getenv("SHELL")
+	os.Setenv("SHELL", "cmd")
 	exec := util.NewExecutor("")
 
 	if util.IsWindows() {
@@ -296,6 +306,8 @@ func TestQuoteEntry(t *testing.T) {
 			t.Errorf("Input: %s, expected: %s, actual %s", input, expected, escaped)
 		}
 	}
+
+	os.Setenv("SHELL", shellBackup)
 }
 
 // purpose of this test is to demonstrate some shortcomings of fzf's templating system on Unix
